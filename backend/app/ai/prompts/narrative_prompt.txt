@@ -1,0 +1,60 @@
+# Narrative Generation Prompt
+
+Based on the following information, generate a branching simulation:
+
+## User Profile
+{profile}
+
+## Current Attributes
+- 📖 学术力: {academic}
+- 🤝 社交力: {social}
+- 🔋 精力值: {energy}
+- 💰 财富力: {wealth}
+- 🧭 航向值: {deviation}
+- 😊 情绪值: {emotion}
+
+## Tomorrow's Schedule
+{schedule}
+
+## Scenario
+{scenario}
+
+## User's Choice
+{choice}
+
+## Requirements
+
+1. **Three-part narrative structure**:
+   - Short-term (24 hours): Immediate consequences
+   - Medium-term (within a week):连锁反应
+   - Long-term (butterfly effect): 长期影响
+
+2. **Attribute changes**: Each paragraph should include specific attribute changes in format: 📖+2, 🔋-3
+
+3. **Goal deviation**: If this choice deviates from user's stated goal "{life_goal}", highlight in the 航向值 section
+
+4. **Use at least one campus meme/slang**, keep tone like a game system announcement
+
+5. **Output format**: JSON with the following structure:
+```json
+{
+  "narrative": "full narrative text",
+  "attribute_changes": {
+    "academic": +2,
+    "social": -1,
+    "energy": -3,
+    "wealth": 0,
+    "deviation": +1,
+    "emotion": +1
+  },
+  "confidence_per_sentence": [0.9, 0.85, 0.6, 0.7, 0.9],
+  "uncertain_spans": ["可能影响学习效率", "推测内容"]
+}
+```
+
+6. **Confidence marking**: Mark sentences with [推测] prefix if confidence < 0.6
+
+7. **Campus style examples**:
+   - "检测到用户选择「肝ddl」，学术力+3，但精力-5"
+   - "你的选择让系统想起了某位卷王，他的故事是..."
+   - "温馨提示：明天早八哦，记得设闹钟"

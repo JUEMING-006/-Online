@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>地球online · 明日预演日记</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+    <style>
+        :root {
+            --paper: #faf3e8;
+            --paper-dark: #f2e8d5;
+            --ink: #2b2b2b;
+            --ink-light: #5c534a;
+            --ink-muted: #8c8178;
+            --accent-red: #c15b4e;
+            --accent-green: #4f6d5c;
+            --accent-blue: #3a4f63;
+            --accent-gold: #b8924b;
+            --border-paper: #d6cdbc;
+            --shadow-natural: 0 4px 12px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+            --font-hand: 'KaiTi', 'STKaiti', '楷体', 'Noto Serif SC', 'Times New Roman', serif;
+            --font-sans: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+            --transition-soft: 0.2s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #e8e0d5;
+            background-image: repeating-linear-gradient(0deg, transparent, transparent 20px, rgba(180,160,130,0.08) 21px);
+            font-family: var(--font-sans);
+            color: var(--ink);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 笔记本外壳 */
+        .notebook {
+            max-width: 520px;
+            width: 100%;
+            background: var(--paper);
+            border-radius: 8px 24px 8px 24px;
+            box-shadow: var(--shadow-natural), 0 20px 40px rgba(80,50,20,0.15);
+            padding: 28px 22px 32px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border-paper);
+            /* 装订线 */
+            border-left: 6px solid #c4b393;
+            margin: 0 auto;
+        }
+        .notebook::before {
+            content: '';
+            position: absolute;
+            left: 12px;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: rgba(160,130,100,0.3);
+        }
+        /* 纸张纹理 */
+        .notebook::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100" height="100" filter="url(#noise)" opacity="0.03"/></svg>');
+            pointer-events: none;
+            z-index: 0;
+        }
+        .content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* 标题 */
+        .header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            font-family: var(--font-hand);
+            border-bottom: 2px dashed #d6c5a8;
+            padding-bottom: 10px;
+            margin-bottom: 4px;
+        }
+        .header .title {
+            font-size: 1.8rem;
+            color: var(--ink);
+            letter-spacing: 0.02em;
+            font-weight: bold;
+        }
+        .header .date {
+            font-size: 0.9rem;
+            color: var(--ink-muted);
+        }
+
+        /* 通用卡片 - 模拟贴上去的便签 */
+        .note {
+            background: #fefcf5;
+            border: 1px solid #e0d3bb;
+            border-radius: 6px 20px 6px 20px;
+            padding: 16px 18px;
+            box-shadow: var(--shadow-natural);
+            position: relative;
+            margin-left: 4px;
+        }
+        .note::before {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: 18px;
+            width: 30px;
+            height: 10px;
+            background: #e8dbbe;
+            border-radius: 2px;
+            transform: rotate(-2deg);
+            opacity: 0.7;
+        }
+        .note.system {
+            background: #fef9f1;
+            border-left: 3px solid var(--accent-red);
+        }
+        .note.prediction {
+            background: #f6f8fc;
+            border-left: 3px solid var(--accent-blue);
+        }
+        .note.review {
+            background: #f4f7f3;
+            border-left: 3px solid var(--accent-green);
+        }
+        .note .tag {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--ink-muted);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .note .tag .icon {
+            font-size: 0.9rem;
+        }
+        .note h3 {
+            font-family: var(--font-hand);
+            font-size: 1.25rem;
+            margin-bottom: 6px;
+            color: var(--ink);
+        }
+        .note p {
+            color: var(--ink-light);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        .highlight {
+            background: rgba(200,180,120,0.2);
+            padding: 0 4px;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+
+        /* 选择卡片 */
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 12px 0 6px;
+        }
+        .choice-btn {
+            background: #fffef9;
+            border: 1.5px solid #dacfb8;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all var(--transition-soft);
+            font-family: var(--font-sans);
+            color: var(--ink);
+            background: #fcfaf2;
+            position: relative;
+        }
+        .choice-btn:hover {
+            border-color: #b89b74;
+            background: #f8f3e6;
+            transform: translateY(-1px);
+        }
+        .choice-btn:active {
+            transform: scale(0.98);
+            background: #f0ead9;
+        }
+        .choice-letter {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #efe4ce;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--ink);
+            flex-shrink: 0;
+        }
+        .choice-btn.risky {
+            border-color: #e0b4a8;
+            background: #fef5f3;
+        }
+        .choice-btn.risky:hover {
+            border-color: var(--accent-red);
+            background: #fcece8;
+        }
+        .choice-btn.safe {
+            border-color: #b6cfbf;
+            background: #f3f9f5;
+        }
+        .choice-btn.safe:hover {
+            border-color: var(--accent-green);
+            background: #e6f2ea;
+        }
+        .regret-ink {
+            position: absolute;
+            right: 12px;
+            bottom: -10px;
+            font-family: var(--font-hand);
+            font-size: 0.7rem;
+            color: var(--accent-red);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .choice-btn.risky:hover .regret-ink {
+            opacity: 0.9;
+        }
+
+        /* 置信度标记 */
+        .confidence {
+            font-size: 0.68rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+            display: inline-block;
+            margin-left: 4px;
+            vertical-align: middle;
+        }
+        .confidence.high { background: #dce9dd; color: #2b4b33; }
+        .confidence.medium { background: #f3e7c9; color: #6d4c1f; }
+        .confidence.low { background: #f4d9d3; color: #8a3c30; }
+        .correct-icon {
+            display: inline-block;
+            margin-left: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            opacity: 0.5;
+            transition: opacity 0.2s;
+            vertical-align: middle;
+        }
+        .correct-icon:hover {
+            opacity: 1;
+        }
+
+        /* 属性面板 - 手写列表 */
+        .attr-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-top: 10px;
+        }
+        .attr-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+        }
+        .attr-name {
+            width: 65px;
+            color: var(--ink-light);
+        }
+        .attr-bar-bg {
+            flex: 1;
+            height: 6px;
+            background: #e7ddce;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .attr-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s;
+        }
+        .attr-val {
+            width: 50px;
+            text-align: right;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        /* 雷达图容器 */
+        .chart-wrap {
+            margin: 12px 0;
+            height: 200px;
+        }
+        .chart-wrap canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* 群体智慧条 */
+        .wisdom-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 0;
+            font-size: 0.8rem;
+            border-bottom: 1px dotted #d6cdbc;
+        }
+        .wisdom-bar {
+            height: 4px;
+            background: #e7ddce;
+            border-radius: 2px;
+            width: 100%;
+            margin: 2px 0 8px;
+        }
+        .wisdom-fill {
+            height: 4px;
+            border-radius: 2px;
+        }
+
+        /* 排行榜 */
+        .rank-list .rank-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+            border-bottom: 1px dotted #d6cdbc;
+            font-size: 0.82rem;
+        }
+        .rank-num { width: 24px; font-weight: 700; color: var(--ink-muted); }
+        .rank-num.top { color: var(--accent-gold); }
+        .rank-avatar { width: 26px; height: 26px; border-radius: 50%; background: #e7ddce; display: flex; align-items: center; justify-content: center; }
+        .rank-name { flex: 1; }
+        .rank-score { font-weight: 700; color: var(--accent-green); }
+
+        /* 反事实卡片 */
+        .counter-card {
+            background: #fbf6e8;
+            border: 1px solid #dac48b;
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+            font-family: var(--font-hand);
+        }
+        .counter-card .big-percent {
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: var(--ink);
+            line-height: 1;
+        }
+
+        /* 按钮 */
+        .btn {
+            background: #f7f1e5;
+            border: 1px solid #c4b393;
+            color: var(--ink);
+            padding: 7px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background var(--transition-soft);
+            font-family: var(--font-sans);
+        }
+        .btn:hover {
+            background: #ece1cc;
+        }
+        .btn.primary {
+            background: #3a3a3a;
+            border-color: #2b2b2b;
+            color: #fff;
+        }
+        .btn.primary:hover {
+            background: #1f1f1f;
+        }
+
+        /* APEX指示器 */
+        .apex-meter {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7rem;
+            color: var(--ink-muted);
+            margin-top: 10px;
+            font-family: var(--font-hand);
+        }
+        .apex-meter .delta-g {
+            font-weight: 700;
+            color: var(--accent-blue);
+            font-size: 0.85rem;
+        }
+
+        /* 弹窗 - 撕纸便签 */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(40,30,20,0.4);
+            backdrop-filter: blur(2px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .tear-note {
+            background: #fef9ef;
+            border: 2px solid #b89b74;
+            border-radius: 2px 20px 2px 20px;
+            padding: 24px 20px;
+            max-width: 300px;
+            text-align: center;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            transform: rotate(-1deg);
+            position: relative;
+            font-family: var(--font-hand);
+        }
+        .tear-note::after {
+            content: '';
+            position: absolute;
+            top: -8px;
+            right: 15px;
+            width: 40px;
+            height: 15px;
+            background: #e0cba0;
+            border-radius: 2px;
+            transform: rotate(5deg);
+        }
+        .tear-note .big-num {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--accent-red);
+            line-height: 1;
+        }
+        .tear-note .btn-group {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 14px;
+        }
+        .hidden { display: none; }
+
+        @media (max-width: 450px) {
+            .notebook { padding: 16px 12px 24px; }
+            .header .title { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="notebook">
+    <div class="content">
+        <!-- 页眉 -->
+        <div class="header">
+            <span class="title">🌍 地球online</span>
+            <span class="date">明日预演 · 5月20日</span>
+        </div>
+
+        <!-- 系统预告 -->
+        <div class="note system">
+            <div class="tag"><span class="icon">📌</span> 明日行程</div>
+            <p>早八<span class="highlight">高数</span>（A301），下午<span class="highlight">导师会</span>，后天<span class="highlight">期中考试</span>。<br>⏳ 今晚的空闲时间是个岔路口。</p>
+        </div>
+
+        <!-- 核心抉择 -->
+        <div class="note" id="choiceNote">
+            <div class="tag"><span class="icon">✍️</span> 今晚的选择</div>
+            <div class="choices">
+                <button class="choice-btn safe" data-choice="A" onclick="handleChoice('A', this)">
+                    <span class="choice-letter">A</span> 早睡早起 · 23:00入睡
+                </button>
+                <button class="choice-btn risky" data-choice="B" onclick="handleChoice('B', this)">
+                    <span class="choice-letter">B</span> 熬夜复习 · 凌晨2点
+                    <span class="regret-ink">82%人选了都后悔 →</span>
+                </button>
+                <button class="choice-btn" data-choice="C" onclick="handleChoice('C', this)">
+                    <span class="choice-letter">C</span> 先放松 · 打两把游戏
+                </button>
+            </div>
+            <div style="font-size:0.7rem; color:var(--ink-muted); margin-top:6px;" id="liveStats">
+                📊 大多人后来都说：后悔熬夜了
+            </div>
+        </div>
+
+        <!-- 推演卡片 -->
+        <div class="note prediction hidden" id="predictionNote">
+            <div class="tag"><span class="icon">🔮</span> 明日推演</div>
+            <h3 id="predTitle"></h3>
+            <p id="predBody"></p>
+            <div id="attrChanges" class="attr-list"></div>
+            <div style="font-size:0.68rem; color:var(--ink-muted); margin-top:6px;" id="confNote"></div>
+            <div class="apex-meter">
+                <span>⚙️ ΔG</span>
+                <span class="delta-g" id="deltaGVal">1.15</span>
+                <span>· 推演置信度基于你的历史</span>
+            </div>
+        </div>
+
+        <!-- 复盘卡片 -->
+        <div class="note review hidden" id="reviewNote">
+            <div class="tag"><span class="icon">📖</span> 复盘 · T+1日</div>
+            <p id="reviewText">昨天推演 vs 真实情况</p>
+            <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn" onclick="submitReview('match')">✅ 和推演差不多</button>
+                <button class="btn" onclick="submitReview('diff')">🔄 有些不同</button>
+                <button class="btn" onclick="submitReview('correct')">🖊️ 纠正AI</button>
+            </div>
+            <div id="reviewExtra" style="margin-top:8px;"></div>
+        </div>
+
+        <!-- 六维属性与群体智慧 -->
+        <div class="note" style="padding:12px 14px;">
+            <div class="tag"><span class="icon">📐</span> 能力趋势</div>
+            <div class="chart-wrap"><canvas id="radarChart"></canvas></div>
+            <div id="attrBarList"></div>
+        </div>
+
+        <div class="note">
+            <div class="tag"><span class="icon">👥</span> 群体回声</div>
+            <div class="wisdom-item"><span>选B的人</span><span style="font-weight:600;">67%</span></div>
+            <div class="wisdom-bar"><div class="wisdom-fill" style="width:67%; background:#c15b4e;"></div></div>
+            <div class="wisdom-item"><span>后来后悔</span><span style="font-weight:600; color:#c15b4e;">82%</span></div>
+            <div class="wisdom-bar"><div class="wisdom-fill" style="width:82%; background:#c15b4e;"></div></div>
+            <div class="wisdom-item"><span>因预演改变选择</span><span>1,248人今日</span></div>
+            <div class="wisdom-bar"><div class="wisdom-fill" style="width:48%; background:#b8924b;"></div></div>
+        </div>
+
+        <div class="note">
+            <div class="tag"><span class="icon">🏆</span> 航向最稳</div>
+            <div class="rank-list">
+                <div class="rank-row"><span class="rank-num top">1</span><span class="rank-avatar">🧑‍🚀</span><span class="rank-name">星辰守望者</span><span class="rank-score">98.7</span></div>
+                <div class="rank-row"><span class="rank-num top">2</span><span class="rank-avatar">👩‍🔬</span><span class="rank-name">量子旅人</span><span class="rank-score">96.2</span></div>
+                <div class="rank-row"><span class="rank-num top">3</span><span class="rank-avatar">🧙</span><span class="rank-name">时间管理大师</span><span class="rank-score">94.5</span></div>
+                <div class="rank-row"><span class="rank-num">4</span><span class="rank-avatar">🦊</span><span class="rank-name">早八战神</span><span class="rank-score">92.1</span></div>
+            </div>
+        </div>
+
+        <!-- 反事实卡片 -->
+        <div class="counter-card hidden" id="cfCard">
+            <div style="font-size:0.7rem; color:var(--accent-gold);">🔄 如果你昨晚没用地球online</div>
+            <div class="big-percent" id="cfPercent">78%</div>
+            <div>概率会熬夜，并撞上82%的后悔。</div>
+            <div style="margin-top:4px; font-size:0.75rem;">你避开了。</div>
+        </div>
+
+        <div style="font-size:0.65rem; color:var(--ink-muted); text-align:center; margin-top:6px;">
+            APEX v2.0 闭环驱动 · 提前24小时，预演你的人生
+        </div>
+    </div>
+</div>
+
+<!-- 预后悔撕纸弹窗 -->
+<div class="overlay hidden" id="regretOverlay">
+    <div class="tear-note">
+        <h3 style="font-size:1.2rem;">⚠️ 等一下</h3>
+        <p style="color:var(--ink-light);">选了熬夜的人里</p>
+        <div class="big-num">82%</div>
+        <p style="color:var(--ink-light);">第二天都后悔了。<br>他们精力崩了，考得更差。</p>
+        <p style="font-size:0.7rem; color:var(--ink-muted);">📋 你过去3次熬夜，2次课上犯困。</p>
+        <div class="btn-group">
+            <button class="btn primary" onclick="changeMind()">🔄 我还是早睡吧</button>
+            <button class="btn" onclick="stickToChoice()">坚持熬夜</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---- 雷达图 ----
+    let radarChart;
+    const defaultAttr = [72, 65, 58, 45, 80, 70];
+    const attrNames = ['学术力', '社交力', '精力值', '财富力', '航向值', '情绪值'];
+
+    function initRadar(data) {
+        const ctx = document.getElementById('radarChart').getContext('2d');
+        if (radarChart) radarChart.destroy();
+        radarChart = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: attrNames,
+                datasets: [{
+                    label: '当前',
+                    data: data,
+                    backgroundColor: 'rgba(79,109,92,0.08)',
+                    borderColor: '#4f6d5c',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#4f6d5c',
+                }, {
+                    label: '推演后',
+                    data: data,
+                    backgroundColor: 'rgba(193,91,78,0.06)',
+                    borderColor: '#c15b4e',
+                    borderWidth: 1.5,
+                    borderDash: [5,5],
+                    pointBackgroundColor: '#c15b4e',
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: { legend: { labels: { color: '#5c534a', font: { size: 10 }, usePointStyle: true } } },
+                scales: {
+                    r: {
+                        min: 0, max: 100,
+                        ticks: { stepSize: 20, color: '#8c8178', backdropColor: 'transparent', font: { size: 9 } },
+                        grid: { color: '#d6cdbc' },
+                        angleLines: { color: '#d6cdbc' },
+                        pointLabels: { color: '#2b2b2b', font: { size: 11, family: "'KaiTi','STKaiti'" } }
+                    }
+                }
+            }
+        });
+    }
+    initRadar(defaultAttr);
+    renderAttrBars(defaultAttr);
+
+    function renderAttrBars(data) {
+        const container = document.getElementById('attrBarList');
+        container.innerHTML = attrNames.map((name, i) => {
+            const val = data[i];
+            let fillColor = '#4f6d5c';
+            if (val < 45) fillColor = '#c15b4e';
+            else if (val < 65) fillColor = '#b8924b';
+            return `<div class="attr-item">
+                <span class="attr-name">${name}</span>
+                <div class="attr-bar-bg"><div class="attr-bar-fill" style="width:${val}%; background:${fillColor};"></div></div>
+                <span class="attr-val">${val}</span>
+            </div>`;
+        }).join('');
+    }
+
+    function updateRadar(newData) {
+        if (radarChart) {
+            radarChart.data.datasets[1].data = newData;
+            radarChart.update();
+        }
+        renderAttrBars(newData);
+    }
+
+    // ---- 选择逻辑 ----
+    let userChoice = null;
+
+    function handleChoice(choice, btn) {
+        userChoice = choice;
+        document.querySelectorAll('.choice-btn').forEach(b => b.style.boxShadow = '');
+        btn.style.boxShadow = '0 0 0 2px #b89b74';
+        if (choice === 'B') {
+            document.getElementById('regretOverlay').classList.remove('hidden');
+        } else {
+            showPrediction(choice);
+        }
+    }
+
+    function changeMind() {
+        document.getElementById('regretOverlay').classList.add('hidden');
+        showPrediction('A');
+        document.querySelector('.choice-btn[data-choice="A"]').style.boxShadow = '0 0 0 2px #b89b74';
+        document.getElementById('cfCard').classList.remove('hidden');
+        document.getElementById('cfPercent').textContent = '78%';
+    }
+
+    function stickToChoice() {
+        document.getElementById('regretOverlay').classList.add('hidden');
+        showPrediction('B');
+    }
+
+    function showPrediction(choice) {
+        const note = document.getElementById('predictionNote');
+        note.classList.remove('hidden');
+        const title = document.getElementById('predTitle');
+        const body = document.getElementById('predBody');
+        const attrDiv = document.getElementById('attrChanges');
+        const conf = document.getElementById('confNote');
+        let newAttr;
+        if (choice === 'A') {
+            title.textContent = '早睡 · 精力充沛的一天';
+            body.innerHTML = `早八精神饱满，互动积极 <span class="confidence high">高置信度</span> <span class="correct-icon" title="纠正此推演">🖊️</span><br>考试发挥稳定，航向保持。`;
+            newAttr = [75, 65, 68, 45, 82, 74];
+            conf.innerHTML = '✅ 基于你过去早睡记录，可信度高。';
+        } else if (choice === 'B') {
+            title.textContent = '熬夜 · 高风险路径';
+            body.innerHTML = `课上可能睡着，被点名 <span class="confidence low">低置信度</span> <span class="correct-icon">🖊️</span><br>考试状态下滑，情绪与社交受损。`;
+            newAttr = [75, 60, 38, 45, 76, 56];
+            conf.innerHTML = '⚠️ 推测成分较多，欢迎明天纠正。';
+        } else {
+            title.textContent = '放松 · 一时愉悦';
+            body.innerHTML = `心情变好但复习不足 <span class="confidence medium">中置信度</span> <span class="correct-icon">🖊️</span><br>考试临时抱佛脚，航向轻微偏移。`;
+            newAttr = [68, 65, 58, 45, 77, 76];
+            conf.innerHTML = '📊 基于通用模型，请以实际为准。';
+        }
+        updateRadar(newAttr);
+        // 滚动到推演卡片
+        note.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // ---- 复盘 ----
+    function submitReview(type) {
+        const note = document.getElementById('reviewNote');
+        note.classList.remove('hidden');
+        const text = document.getElementById('reviewText');
+        const extra = document.getElementById('reviewExtra');
+        if (type === 'match') {
+            text.innerHTML = '✅ 记录成功！模型更了解你了。';
+            extra.innerHTML = '';
+        } else if (type === 'diff') {
+            text.innerHTML = '🔄 已记录偏差，系统正在学习。';
+            extra.innerHTML = '';
+        } else {
+            text.innerHTML = '🖊️ 请描述实际发生的情况：';
+            extra.innerHTML = `<textarea style="width:100%;margin-top:6px;border:1px solid #d6cdbc;border-radius:8px;padding:8px;background:#fefcf5;font-family:inherit;resize:vertical;min-height:50px;" placeholder="实际发生了什么..."></textarea>
+                <button class="btn primary" style="margin-top:6px;" onclick="alert('纠错已存入反例库，感谢反馈！')">提交纠错</button>`;
+        }
+        note.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // ---- 键盘 ----
+    document.addEventListener('keydown', e => {
+        if (e.key === 'a' || e.key === 'A') document.querySelector('.choice-btn[data-choice="A"]')?.click();
+        if (e.key === 'b' || e.key === 'B') document.querySelector('.choice-btn[data-choice="B"]')?.click();
+        if (e.key === 'c' || e.key === 'C') document.querySelector('.choice-btn[data-choice="C"]')?.click();
+        if (e.key === 'Escape') document.getElementById('regretOverlay').classList.add('hidden');
+    });
+
+    // 初始隐藏弹窗
+    document.getElementById('regretOverlay').classList.add('hidden');
+</script>
+</body>
+</html>

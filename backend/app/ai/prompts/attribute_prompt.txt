@@ -1,0 +1,49 @@
+# Attribute Calculation Prompt
+
+Calculate the attribute changes for the following action.
+
+## Action Description
+{action_description}
+
+## Current Attributes
+- 📖 学术力: {academic}
+- 🤝 社交力: {social}
+- 🔋 精力值: {energy}
+- 💰 财富力: {wealth}
+- 🧭 航向值: {deviation}
+- 😊 情绪值: {emotion}
+
+## Context
+{context}
+
+## Output Format
+Return a JSON object:
+```json
+{
+  "action_label": "identified_action_type",
+  "attribute_changes": {
+    "academic": +2,
+    "social": -1,
+    "energy": -3,
+    "wealth": 0,
+    "deviation": 0,
+    "emotion": +1
+  },
+  "chain_reactions": [
+    "由于学术力提升，下周测验可能+1",
+    "精力不足可能导致情绪-2"
+  ]
+}
+```
+
+## Base Action Effects Reference
+- stay_up_study: academic+3, energy-5, emotion-2
+- skip_meal: wealth+2, energy-2, emotion-1
+- exercise: energy+1, emotion+2, academic-1
+- social_activity: social+3, energy-2, wealth-3, emotion+2
+- party: social+4, energy-4, wealth-8, emotion+3
+- study_group: academic+2, social+2, energy-2
+- part_time_job: wealth+10, energy-3, social-1
+- early_sleep: energy+5, emotion+2
+- class: academic+2, energy-2
+- exam: energy-4, emotion-3

@@ -1,0 +1,581 @@
+/* Earth Online - Handwritten Notebook / Paper Style */
+
+/* CSS Variables - Design Tokens */
+:root {
+  --paper: #faf3e8;
+  --paper-dark: #f2e8d5;
+  --ink: #2b2b2b;
+  --ink-light: #5c534a;
+  --ink-muted: #8c8178;
+  --accent-red: #c15b4e;
+  --accent-green: #4f6d5c;
+  --accent-blue: #3a4f63;
+  --accent-gold: #b8924b;
+  --border-paper: #d6cdbc;
+  --shadow-natural: 0 4px 12px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --font-hand: 'KaiTi', 'STKaiti', '楷体', 'Noto Serif SC', serif;
+  --font-sans: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+  --transition-soft: 0.2s ease;
+  /* 保留原有间距变量 */
+  --spacing-xs: 8px;
+  --spacing-sm: 12px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --font-size-title: 24px;
+  --font-size-subtitle: 18px;
+  --font-size-body: 14px;
+  --border-radius: 8px;
+}
+
+/* Reset and Base */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Responsive Grid Utilities */
+.responsive-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-lg);
+}
+
+.responsive-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-md);
+}
+
+/* Responsive Container */
+.responsive-container {
+  padding: var(--spacing-lg);
+  width: 100%;
+  max-width: 100%;
+}
+
+html {
+  font-size: 14px;
+}
+
+body {
+  margin: 0;
+  background-color: #e8e0d5;
+  background-image: repeating-linear-gradient(0deg, transparent, transparent 20px, rgba(180,160,130,0.08) 21px);
+  font-family: var(--font-sans);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Custom scrollbar - warm tones */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #c4b393;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b89b74;
+}
+::-webkit-scrollbar-track {
+  background: #f2e8d5;
+}
+
+/* Mobile-first responsive */
+@media screen and (max-width: 768px) {
+  html {
+    font-size: 13px;
+  }
+
+  /* Fix antd layout on mobile */
+  .ant-layout {
+    min-height: 100vh;
+  }
+
+  .ant-layout-sider {
+    position: fixed !important;
+    left: -220px !important;
+    z-index: 100;
+    height: 100vh;
+    transition: left 0.2s;
+  }
+
+  .ant-layout-sider-collapsed {
+    left: -80px !important;
+  }
+
+  .ant-layout-sider-open {
+    left: 0 !important;
+  }
+
+  .ant-layout-content {
+    margin-left: 0 !important;
+    padding: 12px !important;
+  }
+
+  .ant-layout-header {
+    padding: 0 12px !important;
+  }
+
+  /* Mobile card adjustments */
+  .ant-card {
+    margin-bottom: 12px;
+  }
+
+  .ant-card-body {
+    padding: 12px;
+  }
+
+  /* Mobile table */
+  .ant-table {
+    font-size: 12px;
+  }
+
+  .ant-table-thead > tr > th,
+  .ant-table-tbody > tr > td {
+    padding: 8px 4px;
+  }
+
+  /* Mobile form */
+  .ant-form-item {
+    margin-bottom: 12px;
+  }
+
+  /* Chat dialog mobile */
+  .chat-container {
+    height: calc(100vh - 180px);
+  }
+
+  .chat-message {
+    max-width: 85%;
+  }
+
+  /* Stack grid columns on mobile */
+  .ant-col-xs-24 {
+    margin-bottom: 12px;
+  }
+
+  /* Responsive Grid mobile adaptation */
+  .responsive-grid-2 {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-md);
+  }
+
+  .responsive-grid-3 {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-sm);
+  }
+
+  /* Card spacing reduced on mobile */
+  .ant-card {
+    margin-bottom: var(--spacing-sm) !important;
+  }
+
+  .ant-card .ant-card-body {
+    padding: var(--spacing-sm) !important;
+  }
+
+  /* Responsive container on mobile */
+  .responsive-container {
+    padding: var(--spacing-sm);
+  }
+
+  /* Table horizontal scroll */
+  .ant-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Responsive variables override on mobile */
+  :root {
+    --spacing-lg: 16px;
+    --spacing-xl: 24px;
+    --font-size-title: 20px;
+    --font-size-subtitle: 16px;
+  }
+}
+
+@media screen and (min-width: 769px) and (max-width: 1024px) {
+  html {
+    font-size: 14px;
+  }
+
+  /* Responsive Grid tablet adaptation */
+  .responsive-grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media screen and (min-width: 1025px) {
+  html {
+    font-size: 14px;
+  }
+}
+
+/* Chat specific styles */
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 200px);
+  min-height: 400px;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  background: var(--paper);
+}
+
+.chat-input {
+  padding: 12px 16px;
+  border-top: 1px dashed var(--border-paper);
+  background: #fffef9;
+}
+
+.chat-bubble {
+  max-width: 80%;
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  word-break: break-word;
+  white-space: pre-wrap;
+  line-height: 1.6;
+  box-shadow: var(--shadow-natural);
+}
+
+.chat-bubble-user {
+  background: #fffef9;
+  border: 1.5px solid #dacfb8;
+  border-radius: 6px 20px 6px 20px;
+  color: var(--ink);
+  margin-left: auto;
+}
+
+.chat-bubble-system {
+  background: #fef9f1;
+  border-left: 3px solid var(--accent-red);
+  border-radius: 6px 20px 6px 20px;
+  color: var(--ink);
+}
+
+.chat-bubble-ai {
+  background: #f6f8fc;
+  border-left: 3px solid var(--accent-blue);
+  border-radius: 6px 20px 6px 20px;
+  color: var(--ink);
+}
+
+/* Confidence indicators */
+.low-confidence {
+  border-bottom: 2px dashed var(--accent-gold);
+  padding-bottom: 2px;
+}
+
+/* Confidence Badges */
+.confidence-badge {
+  font-size: 0.68rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+  display: inline-block;
+}
+.confidence-badge.high { background: #dce9dd; color: #2b4b33; }
+.confidence-badge.medium { background: #f3e7c9; color: #6d4c1f; }
+.confidence-badge.low { background: #f4d9d3; color: #8a3c30; }
+
+/* Highlight marker */
+.highlight {
+  background: rgba(200,180,120,0.2);
+  padding: 0 4px;
+  border-radius: 3px;
+  font-weight: 500;
+}
+
+/* Notebook note card - sticky paper style */
+.note-card {
+  background: #fefcf5;
+  border: 1px solid #e0d3bb;
+  border-radius: 6px 20px 6px 20px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow-natural);
+  position: relative;
+  margin-left: 4px;
+}
+.note-card::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 18px;
+  width: 30px;
+  height: 10px;
+  background: #e8dbbe;
+  border-radius: 2px;
+  transform: rotate(-2deg);
+  opacity: 0.7;
+}
+.note-card.system { background: #fef9f1; border-left: 3px solid var(--accent-red); }
+.note-card.prediction { background: #f6f8fc; border-left: 3px solid var(--accent-blue); }
+.note-card.review { background: #f4f7f3; border-left: 3px solid var(--accent-green); }
+
+/* Choice button - notebook option */
+.choice-btn {
+  background: #fcfaf2;
+  border: 1.5px solid #dacfb8;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.2s ease;
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+.choice-btn:hover {
+  border-color: #b89b74;
+  background: #f8f3e6;
+  transform: translateY(-1px);
+}
+.choice-btn:active {
+  transform: scale(0.98);
+  background: #f0ead9;
+}
+.choice-btn.risky { border-color: #e0b4a8; background: #fef5f3; }
+.choice-btn.risky:hover { border-color: var(--accent-red); background: #fcece8; }
+.choice-btn.safe { border-color: #b6cfbf; background: #f3f9f5; }
+.choice-btn.safe:hover { border-color: var(--accent-green); background: #e6f2ea; }
+
+/* Attribute changes animation */
+.attribute-change {
+  animation: pulse 0.5s ease-in-out;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+/* Fade in animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fadeIn 0.3s ease;
+}
+
+/* Slide in for mobile menu */
+@keyframes slideIn {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+.slide-in {
+  animation: slideIn 0.2s ease;
+}
+
+/* Loading skeleton - warm tones */
+.skeleton {
+  background: linear-gradient(90deg, #f2e8d5 25%, #e8dbbe 50%, #f2e8d5 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Touch feedback */
+@media (hover: none) {
+  .ant-btn:active,
+  .ant-card:hover,
+  .ant-list-item:hover {
+    opacity: 0.9;
+    transform: scale(0.98);
+  }
+}
+
+/* Hide scrollbar on mobile but allow scrolling */
+@media screen and (max-width: 768px) {
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Mobile bottom nav placeholder */
+.mobile-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  background: var(--paper);
+  border-top: 1px solid var(--border-paper);
+  box-shadow: 0 -2px 8px rgba(80,50,20,0.08);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 99;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Pull to refresh indicator */
+.pull-to-refresh {
+  text-align: center;
+  padding: 16px;
+  color: var(--ink-muted);
+}
+
+/* Fix for iOS safe area */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .ant-layout-content {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ECharts responsive */
+.echarts-container {
+  width: 100%;
+  height: 100%;
+}
+
+/* Progress bar animations */
+.ant-progress-bg {
+  transition: width 0.6s ease !important;
+}
+
+/* Tag styles - warm notebook palette */
+.tag-recommend {
+  background: #dce9dd;
+  color: #2b4b33;
+  border: none;
+}
+
+.tag-warning {
+  background: #f3e7c9;
+  color: #6d4c1f;
+  border: none;
+}
+
+.tag-danger {
+  background: #f4d9d3;
+  color: #8a3c30;
+  border: none;
+}
+
+/* Modal responsive */
+@media screen and (max-width: 768px) {
+  .ant-modal {
+    max-width: calc(100vw - 32px) !important;
+    margin: 8px auto !important;
+  }
+
+  .ant-modal-content {
+    border-radius: 8px;
+  }
+}
+
+/* Drawer responsive */
+@media screen and (max-width: 768px) {
+  .ant-drawer {
+    width: 85% !important;
+  }
+}
+
+/* Input responsive */
+@media screen and (max-width: 768px) {
+  .ant-input,
+  .ant-select-selector,
+  .ant-picker {
+    font-size: 16px !important; /* Prevent zoom on iOS */
+  }
+}
+
+/* ===== Generic Responsive Utilities ===== */
+
+/* Text ellipsis utility */
+.text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Touch-friendly target sizing */
+@media (hover: none) and (pointer: coarse) {
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Show/Hide utility classes */
+.hide-on-mobile {
+  display: block;
+}
+
+.show-on-mobile {
+  display: none;
+}
+
+@media screen and (max-width: 768px) {
+  .hide-on-mobile {
+    display: none !important;
+  }
+
+  .show-on-mobile {
+    display: block !important;
+  }
+}
+
+/* ===== 楷体字体基线修正 ===== */
+/* 楷体字体基线修正 */
+[style*="KaiTi"],
+[style*="STKaiti"],
+[style*="楷体"],
+.font-hand {
+  vertical-align: baseline;
+  line-height: 1.4;
+}
+
+/* 楷体标题固定行高 */
+h1, h2, h3, h4, h5, h6 {
+  line-height: 1.4;
+}
+
+/* 修复 flex 容器中楷体对齐 */
+.ant-card-head-title,
+.ant-menu-item,
+.ant-menu-title-content {
+  display: flex;
+  align-items: center;
+}
+
+/* 修复 inline 楷体元素与其他字体混排时的基线问题 */
+.ant-tag,
+.ant-badge,
+.ant-btn {
+  vertical-align: middle;
+}
+
+/* 确保带楷体的 flex 项正确居中 */
+.ant-space-item {
+  display: flex;
+  align-items: center;
+}

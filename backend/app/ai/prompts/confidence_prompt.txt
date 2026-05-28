@@ -1,0 +1,38 @@
+# Confidence Evaluation Prompt
+
+Evaluate the confidence level of the following narrative generation.
+
+## Generated Narrative
+{narrative}
+
+## Context
+- Scene: {scene}
+- User's usual behavior patterns: {behavior_patterns}
+
+## Task
+For each sentence, evaluate confidence (0-1) based on:
+1. Factual basis - is it based on known facts or speculation?
+2. Personalization - does it account for user's history and patterns?
+3. Certainty language - does it use hedging words like "maybe", "perhaps"?
+
+## Output Format
+```json
+{
+  "confidence_per_sentence": [0.9, 0.6, 0.7, 0.85],
+  "overall_confidence": "medium",
+  "low_confidence_spans": [
+    {
+      "sentence": "可能会影响第二天的精力",
+      "reason": "基于有限信息的推测",
+      "suggestion": "建议明日复盘时验证"
+    }
+  ],
+  "marked_uncertain": ["可能会影响第二天的精力"]
+}
+```
+
+## Confidence Level Guidelines
+- **high (0.8-1.0)**: Based on clear cause-effect, well-established patterns
+- **medium (0.6-0.8)**: Some uncertainty but reasonable inference
+- **low (0.4-0.6)**: Significant speculation, user should verify
+- **very low (<0.4)**: Highly uncertain, marked as [推测]
